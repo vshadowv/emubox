@@ -182,21 +182,11 @@ chmod -R a+rx "${EMULATORS_DIR}"
 EOF
 
 # 3b. Fix upstream ghcr.io/games-on-whales/es-de:fedora bug where ES-DE_aarch64.AppImage
-#     was bundled instead of ES-DE_x64.AppImage (causing "Exec format error" on x86_64)
-RUN <<'EOF'
-#!/bin/bash
-set -euo pipefail
-echo "**** Installing verified x86_64 ES-DE AppImage (ES-DE_x64.AppImage) ****"
-release_json=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
-    "https://gitlab.com/api/v4/projects/18817634/releases")
-esde_url=$(echo "$release_json" | jq -r '.[0].assets.links[] | select(.name == "ES-DE_x64.AppImage") | .direct_asset_url' | head -n 1)
-if [ -z "$esde_url" ] || [ "$esde_url" = "null" ]; then
-    echo "ERROR: Could not find ES-DE_x64.AppImage in ES-DE GitLab releases" >&2
-    exit 1
-fi
-curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o /Applications/esde.AppImage "$esde_url"
-chmod a+rx /Applications/esde.AppImage
-EOF
+#     was bundled instead of ES-DE_x64.AppImage (causing "Exec format error" on x86_64).
+#     Copy the verified x86_64 AppImage from the Ubuntu :edge variant on GHCR (avoids GitLab 403s).
+COPY --from=ghcr.io/games-on-whales/es-de:edge --chmod=755 /Applications/esde.AppImage /Applications/esde.AppImage
+RUN head -c 20 /Applications/esde.AppImage | od -An -tx2 -j18 -N2 | grep -q "003e" \
+    || { echo "ERROR: /Applications/esde.AppImage is not an x86_64 ELF binary!" >&2; exit 1; }
 
 # 4. Copy EmuBox launcher wrappers & RX 6400 + Xbox controller default configs
 COPY --chmod=755 launchers/ /Applications/launchers/
