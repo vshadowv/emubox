@@ -17,17 +17,12 @@ ENV APPIMAGE_EXTRACT_AND_RUN=1 \
     EMUBOX_INFO_DIR=/opt/emubox/retroarch/info \
     EMUBOX_CONFIGS_DIR=/opt/emubox/configs
 
-# 1. Install additional Mesa/Vulkan tools, Wayland Qt plugins, archive/ISO helpers
-RUN dnf install -y \
+# 1. Install additional tools & Wayland Qt plugins (Mesa/Vulkan/GameMode already in base image)
+RUN dnf install -y --skip-unavailable \
         unzip \
         vulkan-tools \
-        mesa-vulkan-drivers \
-        mesa-dri-drivers \
         qt6-qtwayland \
         qt5-qtwayland \
-        fuseiso \
-        gamemode \
-        $( [ "$INSTALL_PPSSPP" = "true" ] && echo "ppsspp" ) \
     && dnf clean all
 
 # 2. Pre-bundle 35+ Libretro cores & core info files for classic consoles & arcade
