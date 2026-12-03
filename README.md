@@ -130,15 +130,11 @@ Then verify everything with:
 make health
 ```
 
-### 6. Pair Moonlight on Your Xbox
-1. Install **Moonlight** from the Microsoft Store on your Xbox.
-2. On your Linux host, run:
-   ```bash
-   make pair
-   ```
-3. In Moonlight on Xbox, add your Linux PC's LAN IP address and note the 4-digit PIN.
-4. Open the pairing URL printed by `make pair` (e.g. `http://<host-ip>:47989/pin/#...`) from your phone or PC browser and enter the PIN.
-5. In Moonlight on Xbox, select **EmuBox (EmulationStation)**!
+### 6. Pair Moonlight on Your Xbox (Web UI via Wolf Den)
+1. Install **Moonlight** from the Microsoft Store on your Xbox and add your Linux PC's LAN IP address — note the 4-digit PIN.
+2. Open **Wolf Den** in any browser on your LAN: **`http://<host-ip>:8085`** (keep LAN-only).
+3. Enter the 4-digit Moonlight PIN on the pairing page and click **Pair** — no SSH or log URLs needed!
+4. In Moonlight on Xbox, select **EmuBox (EmulationStation)**! *(Fallback CLI pairing via `make pair` still works too.)*
 
 ---
 

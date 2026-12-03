@@ -32,13 +32,13 @@ build:
 	docker compose --profile build build emubox-esde
 
 up:
-	docker compose up -d wolf
+	docker compose up -d wolf wolf-den
 
 down:
 	docker compose down
 
 restart:
-	docker compose restart wolf
+	docker compose restart wolf wolf-den
 
 logs:
 	docker compose logs -f wolf
