@@ -59,6 +59,7 @@ CORES=(
     # Sony (PS1, PSP)
     "swanstation_libretro"
     "mednafen_psx_hw_libretro"
+    "mednafen_psx_libretro"
     "ppsspp_libretro"
     # NEC (PC Engine / TurboGrafx-16 / SuperGrafx / PC-FX)
     "mednafen_pce_fast_libretro"
