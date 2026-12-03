@@ -90,6 +90,14 @@
     <emulator name="RYUJINX">
         <rule type="staticpath">
             <entry>/Applications/launchers/ryujinx.sh</entry>
+            <entry>/Applications/ryujinx.AppImage</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="EDEN">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/eden.sh</entry>
+            <entry>/Applications/eden.AppImage</entry>
         </rule>
     </emulator>
 

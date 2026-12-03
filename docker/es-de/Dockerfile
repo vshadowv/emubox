@@ -9,7 +9,6 @@ FROM ghcr.io/games-on-whales/es-de:fedora
 ARG INSTALL_AZAHAR=true
 ARG INSTALL_DUCKSTATION=true
 ARG INSTALL_PPSSPP=true
-ARG INSTALL_RYUJINX=false
 ARG INSTALL_VITA3K=false
 
 ENV APPIMAGE_EXTRACT_AND_RUN=1 \
@@ -152,22 +151,6 @@ if [ "${INSTALL_DUCKSTATION}" = "true" ]; then
         && chmod +x "${EMULATORS_DIR}/duckstation.AppImage" || true
 fi
 
-if [ "${INSTALL_RYUJINX}" = "true" ]; then
-    echo "**** Installing Ryujinx / Ryubing (Nintendo Switch) ****"
-    ryu_url=$(curl -fsSL --retry 3 "https://git.ryujinx.app/api/v4/projects/1/releases" \
-        | jq -r '.[0].assets.links[] | select(.name | contains("linux_x64") and endswith(".tar.gz")) | .direct_asset_url' \
-        | head -n 1 || true)
-    if [ -n "$ryu_url" ] && [ "$ryu_url" != "null" ]; then
-        mkdir -p "${EMULATORS_DIR}/ryujinx"
-        curl -fsSL --retry 5 -o /tmp/ryujinx.tar.gz "$ryu_url"
-        tar -xzf /tmp/ryujinx.tar.gz -C "${EMULATORS_DIR}/ryujinx"
-        rm -f /tmp/ryujinx.tar.gz
-        chmod -R a+rx "${EMULATORS_DIR}/ryujinx"
-    else
-        echo "WARN: Could not auto-fetch Ryujinx release; you can drop a binary into /Applications/ryujinx later." >&2
-    fi
-fi
-
 if [ "${INSTALL_VITA3K}" = "true" ]; then
     echo "**** Installing Vita3K (PlayStation Vita) ****"
     if github_download "Vita3K/Vita3K" "/tmp/vita3k.zip" 'select(.name | contains("ubuntu") and endswith(".zip"))'; then
@@ -187,6 +170,48 @@ EOF
 COPY --from=ghcr.io/games-on-whales/es-de:edge --chmod=755 /Applications/esde.AppImage /Applications/esde.AppImage
 RUN head -c 20 /Applications/esde.AppImage | od -An -tx2 -j18 -N2 | grep -q "003e" \
     || { echo "ERROR: /Applications/esde.AppImage is not an x86_64 ELF binary!" >&2; exit 1; }
+
+# 3c. Optional Nintendo Switch emulators (placed after cached core & ES-DE layers so toggling takes ~10s)
+ARG INSTALL_RYUJINX=false
+ARG INSTALL_EDEN=false
+RUN <<'EOF'
+#!/bin/bash
+set -euo pipefail
+
+EMULATORS_DIR=/Applications
+
+if [ "${INSTALL_RYUJINX}" = "true" ]; then
+    echo "**** Installing Ryujinx / Ryubing (Nintendo Switch) from Forgejo ****"
+    ryu_url=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+        "https://git.ryujinx.app/api/v1/repos/Ryubing/Canary/releases?limit=1" \
+        | jq -r '.[0].assets[] | select(.name | endswith("-x64.AppImage")) | .browser_download_url' \
+        | head -n 1 || true)
+    if [ -n "$ryu_url" ] && [ "$ryu_url" != "null" ]; then
+        echo "Downloading ${ryu_url}"
+        curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o "${EMULATORS_DIR}/ryujinx.AppImage" "$ryu_url"
+        chmod a+rx "${EMULATORS_DIR}/ryujinx.AppImage"
+    else
+        echo "ERROR: Could not find x64 AppImage from git.ryujinx.app Ryubing/Canary releases" >&2
+        exit 1
+    fi
+fi
+
+if [ "${INSTALL_EDEN}" = "true" ]; then
+    echo "**** Installing Eden (Nintendo Switch) from Forgejo ****"
+    eden_url=$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+        "https://git.eden-emu.dev/api/v1/repos/eden-emu/eden/releases?limit=1" \
+        | jq -r '.[0].assets[] | select(.name | (endswith(".AppImage")) and (contains("amd64") or contains("x86_64")) and (contains("zsync") | not) and (contains("SteamDeck") | not)) | .browser_download_url' \
+        | head -n 1 || true)
+    if [ -n "$eden_url" ] && [ "$eden_url" != "null" ]; then
+        echo "Downloading ${eden_url}"
+        curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o "${EMULATORS_DIR}/eden.AppImage" "$eden_url"
+        chmod a+rx "${EMULATORS_DIR}/eden.AppImage"
+    else
+        echo "ERROR: Could not find x86_64 AppImage from git.eden-emu.dev eden-emu/eden releases" >&2
+        exit 1
+    fi
+fi
+EOF
 
 # 4. Copy EmuBox launcher wrappers & RX 6400 + Xbox controller default configs
 COPY --chmod=755 launchers/ /Applications/launchers/
