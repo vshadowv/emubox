@@ -1,0 +1,29 @@
+Core:
+  PPU Decoder: Recompiler (LLVM)
+  SPU Decoder: Recompiler (LLVM)
+  SPU Block Size: Safe
+  Preferred SPU Threads: 0
+
+Video:
+  Renderer: Vulkan
+  Resolution: 1280x720
+  Resolution Scale: 150
+  Aspect ratio: 16:9
+  VSync: true
+  Shader Mode: Async Shader Recompiler
+  Shader Compiler Threads: 0
+  Write Color Buffers: false
+  Anisotropic Filter Override: 8
+
+Audio:
+  Renderer: Cubeb
+  Enable Buffering: true
+
+Input/Output:
+  Pad Handler: SDL
+
+Miscellaneous:
+  Automatically start games after boot: true
+  Exit RPCS3 when process finishes: true
+  Start games in fullscreen mode: true
+  Show shader compilation hint: true

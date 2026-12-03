@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- Custom Systems: adds a Launcher/Tools menu in ES-DE so standalone emulators can be opened directly for initial setup -->
+<systemList>
+    <system>
+        <name>Custom Scripts</name>
+        <fullname>Emulator Tools &amp; Launchers</fullname>
+        <path>/Applications/launchers</path>
+        <extension>.sh .desktop</extension>
+        <command label="Launch">%ENABLESHORTCUTS% %EMULATOR_OS-SHELL% %ROM%</command>
+        <platform>pc</platform>
+        <theme>tools</theme>
+    </system>
+</systemList>

@@ -1,0 +1,47 @@
+services:
+  wolf:
+    image: ${WOLF_IMAGE:-ghcr.io/games-on-whales/wolf:stable}
+    container_name: emubox-wolf
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      # Split-GPU: Render on AMD RX 6400 (renderD128), VA-API encode on Ryzen 5600G Vega iGPU (renderD129)
+      - WOLF_RENDER_NODE=${WOLF_RENDER_NODE:-/dev/dri/renderD128}
+      - WOLF_ENCODER_NODE=${WOLF_ENCODER_NODE:-/dev/dri/renderD129}
+      - WOLF_USE_ZERO_COPY=${WOLF_USE_ZERO_COPY:-FALSE}
+      - WOLF_STOP_CONTAINER_ON_EXIT=${WOLF_STOP_CONTAINER_ON_EXIT:-TRUE}
+      - WOLF_LOG_LEVEL=${WOLF_LOG_LEVEL:-INFO}
+      - WOLF_DEFAULT_RUN_UID=${PUID:-1000}
+      - WOLF_DEFAULT_RUN_GID=${PGID:-1000}
+      - HOST_APPS_STATE_FOLDER=${HOST_WOLF_DIR:-/srv/emubox/wolf}
+      - TZ=${TZ:-UTC}
+    volumes:
+      - ${HOST_WOLF_DIR:-/srv/emubox/wolf}:/etc/wolf:rw
+      - /var/run/docker.sock:/var/run/docker.sock:rw
+      - /dev/:/dev/:rw
+      - /run/udev:/run/udev:rw
+    devices:
+      - /dev/dri
+      - /dev/uinput
+      - /dev/uhid
+    device_cgroup_rules:
+      # Allow access to dynamically created virtual input (evdev/uinput) devices
+      - 'c 13:* rmw'
+      - 'c 244:* rmw'
+
+  # Custom all-in-one ES-DE + RetroArch + Standalone Emulators image.
+  # Wolf launches and removes this container on demand when Moonlight connects;
+  # it is placed under the "build" profile so `docker compose up -d` only runs Wolf.
+  # Build with: `docker compose --profile build build emubox-esde`
+  emubox-esde:
+    profiles: ["build"]
+    image: ${EMUBOX_ESDE_IMAGE:-emubox/es-de:latest}
+    build:
+      context: ./docker/es-de
+      dockerfile: Dockerfile
+      args:
+        INSTALL_AZAHAR: ${INSTALL_AZAHAR:-true}
+        INSTALL_DUCKSTATION: ${INSTALL_DUCKSTATION:-true}
+        INSTALL_PPSSPP: ${INSTALL_PPSSPP:-true}
+        INSTALL_RYUJINX: ${INSTALL_RYUJINX:-false}
+        INSTALL_VITA3K: ${INSTALL_VITA3K:-false}

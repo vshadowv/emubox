@@ -1,0 +1,41 @@
+# ==============================================================================
+# Portainer Stack File for EmuBox (Wolf Streaming Server)
+#
+# Before deploying this stack in Portainer:
+#   1. Run one-time host setup via SSH on your Ryzen 5 5600G PC:
+#        git clone <repo-url> && cd emubox
+#        make setup && make mount-smb && make build
+#   2. In Portainer -> Stacks -> Add stack -> Repository (or Web editor):
+#        - Compose path: portainer-stack.yml
+#        - Environment variables: paste values from your .env (or use the
+#          pre-filled Ryzen 5 5600G + RX 6400 defaults below)
+# ==============================================================================
+services:
+  wolf:
+    image: ${WOLF_IMAGE:-ghcr.io/games-on-whales/wolf:stable}
+    container_name: emubox-wolf
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      # Split-GPU: Render on AMD RX 6400 (renderD128), VA-API encode on Ryzen 5600G Vega iGPU (renderD129)
+      - WOLF_RENDER_NODE=${WOLF_RENDER_NODE:-/dev/dri/renderD128}
+      - WOLF_ENCODER_NODE=${WOLF_ENCODER_NODE:-/dev/dri/renderD129}
+      - WOLF_USE_ZERO_COPY=${WOLF_USE_ZERO_COPY:-FALSE}
+      - WOLF_STOP_CONTAINER_ON_EXIT=${WOLF_STOP_CONTAINER_ON_EXIT:-TRUE}
+      - WOLF_LOG_LEVEL=${WOLF_LOG_LEVEL:-INFO}
+      - WOLF_DEFAULT_RUN_UID=${PUID:-1000}
+      - WOLF_DEFAULT_RUN_GID=${PGID:-1000}
+      - HOST_APPS_STATE_FOLDER=${HOST_WOLF_DIR:-/srv/emubox/wolf}
+      - TZ=${TZ:-America/Los_Angeles}
+    volumes:
+      - ${HOST_WOLF_DIR:-/srv/emubox/wolf}:/etc/wolf:rw
+      - /var/run/docker.sock:/var/run/docker.sock:rw
+      - /dev/:/dev/:rw
+      - /run/udev:/run/udev:rw
+    devices:
+      - /dev/dri
+      - /dev/uinput
+      - /dev/uhid
+    device_cgroup_rules:
+      - 'c 13:* rmw'
+      - 'c 244:* rmw'

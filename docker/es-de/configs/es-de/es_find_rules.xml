@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<!-- EmuBox ES-DE find rules — maps all standalone emulators & RetroArch cores inside the container -->
+<ruleList>
+    <emulator name="OS-SHELL">
+        <rule type="systempath">
+            <entry>bash</entry>
+            <entry>sh</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="RETROARCH">
+        <rule type="systempath">
+            <entry>retroarch</entry>
+        </rule>
+    </emulator>
+
+    <core name="RETROARCH">
+        <rule type="corepath">
+            <entry>~/.config/retroarch/cores</entry>
+            <entry>/opt/emubox/retroarch/cores</entry>
+            <entry>/usr/lib64/libretro</entry>
+        </rule>
+    </core>
+
+    <emulator name="PCSX2">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/pcsx2.sh</entry>
+            <entry>/Applications/pcsx2-emu.AppImage</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="DOLPHIN">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/dolphin.sh</entry>
+            <entry>/Applications/dolphin-emu.AppImage</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="RPCS3">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/rpcs3.sh</entry>
+            <entry>/Applications/rpcs3-emu.AppImage</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="CEMU">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/cemu.sh</entry>
+            <entry>/Applications/cemu-emu.AppImage</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="XEMU">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/xemu.sh</entry>
+            <entry>/Applications/xemu-emu.AppImage</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="XENIA">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/xenia.sh</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="AZAHAR">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/azahar.sh</entry>
+            <entry>/Applications/azahar.AppImage</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="DUCKSTATION">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/duckstation.sh</entry>
+            <entry>/Applications/duckstation.AppImage</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="PPSSPP">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/ppsspp.sh</entry>
+        </rule>
+        <rule type="systempath">
+            <entry>PPSSPPSDL</entry>
+            <entry>ppsspp</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="RYUJINX">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/ryujinx.sh</entry>
+        </rule>
+    </emulator>
+
+    <emulator name="VITA3K">
+        <rule type="staticpath">
+            <entry>/Applications/launchers/vita3k.sh</entry>
+        </rule>
+    </emulator>
+</ruleList>

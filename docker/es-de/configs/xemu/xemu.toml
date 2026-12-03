@@ -1,0 +1,24 @@
+[general]
+show_welcome = false
+
+[general.updates]
+check = false
+
+[display]
+renderer = 'OPENGL'
+
+[display.window]
+fullscreen_on_startup = true
+vsync = true
+
+[display.quality]
+surface_scale = 2
+
+[sys]
+mem_limit = '64'
+
+[sys.files]
+bootrom_path = '/bioses/xbox/mcpx_1.0.bin'
+flashrom_path = '/bioses/xbox/Complex_4627v1.03.bin'
+eeprom_path = '/saves/xemu/eeprom.bin'
+hdd_path = '/saves/xemu/xbox_hdd.qcow2'

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!-- EmuBox ES-DE default settings tuned for Xbox controller via Moonlight -->
+<bool name="AudioCard" value="true" />
+<bool name="BackgroundJoystickInput" value="false" />
+<bool name="CollectionSystemsShowCustom" value="true" />
+<bool name="ParseGamelistOnly" value="false" />
+<bool name="ScrapeVideos" value="true" />
+<bool name="ShowHelpPrompts" value="true" />
+<bool name="SplashScreen" value="true" />
+<bool name="VSync" value="true" />
+<string name="DefaultSortOrder" value="name, ascending" />
+<string name="GamelistViewStyle" value="automatic" />
+<string name="InputControllerType" value="xbox360" />
+<string name="KeyboardQuitShortcut" value="AltF4" />
+<string name="LaunchScreenDuration" value="normal" />
+<string name="MediaDirectory" value="/media" />
+<string name="MenuColorScheme" value="dark" />
+<string name="QuickSystemSelect" value="leftrightshoulders" />
+<string name="ROMDirectory" value="/ROMs" />
+<string name="SaveGamelistsMode" value="always" />
+<string name="Scraper" value="screenscraper" />
+<string name="ScraperLanguage" value="en" />
+<string name="ScraperRegion" value="us" />
+<string name="ScreensaverType" value="dim" />
+<string name="SystemsSorting" value="default" />
+<string name="Theme" value="modern-es-de" />
+<string name="ThemeAspectRatio" value="automatic" />
+<string name="ThemeColorScheme" value="dark" />
+<string name="ThemeFontSize" value="medium" />
+<string name="ThemeLanguage" value="automatic" />
+<string name="ThemeTransitions" value="automatic" />
+<string name="UIMode" value="full" />

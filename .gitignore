@@ -1,0 +1,7 @@
+# Local secrets and generated runtime config
+.env
+data/
+wolf/config.toml
+*.cred
+*.log
+.DS_Store
