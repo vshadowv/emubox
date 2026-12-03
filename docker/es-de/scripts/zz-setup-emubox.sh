@@ -88,10 +88,43 @@ if [ ! -e "${DUCK_CFG_DIR}/savestates" ]; then
     ln -s /saves/duckstation/savestates "${DUCK_CFG_DIR}/savestates"
 fi
 
-# 9. Ensure PCSX2 config directory exists
+# 9. Ensure PCSX2 & Azahar config directories exist
 mkdir -p "${PCSX2_CFG_DIR}/inis" "${AZAHAR_CFG_DIR}"
 
-# 10. Fix ownership for container user
+# 10. Auto-wire Switch keys & firmware from /bioses/switch into Eden and Ryujinx
+SWITCH_BIOS_DIR="/bioses/switch"
+if [ -d "${SWITCH_BIOS_DIR}" ]; then
+    EDEN_DATA_DIR="${HOME}/.local/share/eden"
+    EDEN_KEYS_DIR="${EDEN_DATA_DIR}/keys"
+    EDEN_FW_DIR="${EDEN_DATA_DIR}/nand/system/Contents/registered"
+    RYU_SYS_DIR="${HOME}/.config/Ryujinx/system"
+
+    mkdir -p "${EDEN_KEYS_DIR}" "${EDEN_FW_DIR}" "${RYU_SYS_DIR}"
+
+    # Sync *.keys (prod.keys, title.keys, console.keys) and key_retail.bin
+    while IFS= read -r -d '' keyfile; do
+        cp -u "${keyfile}" "${EDEN_KEYS_DIR}/" 2>/dev/null || true
+        cp -u "${keyfile}" "${RYU_SYS_DIR}/" 2>/dev/null || true
+    done < <(find "${SWITCH_BIOS_DIR}" -maxdepth 3 -type f \( -iname "*.keys" -o -iname "key_retail.bin" \) -print0)
+
+    # Populate Eden firmware NCAs automatically on first run if not already installed
+    if [ -z "$(ls -A "${EDEN_FW_DIR}" 2>/dev/null)" ]; then
+        nca_found=$(find "${SWITCH_BIOS_DIR}" -maxdepth 3 -type f -iname "*.nca" | head -n 1 || true)
+        if [ -n "${nca_found}" ]; then
+            gow_log "EmuBox: Copying Switch firmware NCAs from ${SWITCH_BIOS_DIR} into Eden"
+            find "${SWITCH_BIOS_DIR}" -maxdepth 3 -type f -iname "*.nca" -exec cp -u {} "${EDEN_FW_DIR}/" \;
+        else
+            fw_zip=$(find "${SWITCH_BIOS_DIR}" -maxdepth 2 -type f -iname "*firmware*.zip" | head -n 1 || true)
+            if [ -n "${fw_zip}" ]; then
+                gow_log "EmuBox: Extracting Switch firmware from ${fw_zip} into Eden"
+                unzip -q -o -j "${fw_zip}" "*.nca" -d "${EDEN_FW_DIR}" 2>/dev/null || \
+                    unzip -q -o "${fw_zip}" -d "${EDEN_FW_DIR}" 2>/dev/null || true
+            fi
+        fi
+    fi
+fi
+
+# 11. Fix ownership for container user
 chown -R "${UNAME}:${UNAME}" \
     "${ES_CFG_DIR}" \
     "${HOME}/.config" \
