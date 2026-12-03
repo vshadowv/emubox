@@ -223,7 +223,15 @@ RUN cp -f /opt/emubox/configs/retroarch/retroarch.cfg /cfg/retroarch/retroarch.c
     cp -f /opt/emubox/configs/es-de/es_settings.xml /cfg/es/es_settings.xml && \
     cp -f /opt/emubox/configs/es-de/es_systems.xml /cfg/es/es_systems.xml && \
     cp -f /opt/emubox/configs/pcsx2/PCSX2.ini /cfg/pcsx2/PCSX2.ini && \
-    cp -f /opt/emubox/configs/xemu/xemu.toml /cfg/xemu/xemu.toml
+    cp -f /opt/emubox/configs/xemu/xemu.toml /cfg/xemu/xemu.toml && \
+    if [ -f /cfg/sway/config ]; then \
+        sed -i 's|^bar swaybar_command waybar|# bar swaybar_command waybar (disabled for console UI)|' /cfg/sway/config && \
+        sed -i 's|^    gaps inner .*|    gaps inner 0|' /cfg/sway/config && \
+        sed -i 's|^    gaps outer .*|    gaps outer 0|' /cfg/sway/config && \
+        sed -i 's|^    gaps top .*|    gaps top 0|' /cfg/sway/config && \
+        sed -i 's|^    default_border .*|    default_border none|' /cfg/sway/config && \
+        sed -i 's|^for_window \[class="es-de"\] fullscreen disabled|for_window [class="es-de"] fullscreen enabled\nfor_window [app_id="es-de"] fullscreen enabled|' /cfg/sway/config; \
+    fi
 
 # 5. Install EmuBox init hook (runs alphabetically after GoW's setup-de.sh) and startup script
 COPY --chmod=755 scripts/zz-setup-emubox.sh /etc/cont-init.d/zz-setup-emubox.sh
