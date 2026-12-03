@@ -66,7 +66,9 @@ fi
 
 # 2. Check VA-API encode profiles if vainfo is installed
 if command -v vainfo >/dev/null 2>&1 && [ -e "${WOLF_ENCODER_NODE:-/dev/null}" ]; then
-    if vainfo --display drm --device "${WOLF_ENCODER_NODE}" 2>/dev/null | grep -q "VAEntrypointEncSlice"; then
+    if [ ! -r "${WOLF_ENCODER_NODE}" ]; then
+        warn "Cannot open ${WOLF_ENCODER_NODE} as $USER (add yourself to render group or test with: sudo vainfo --display drm --device ${WOLF_ENCODER_NODE})"
+    elif vainfo --display drm --device "${WOLF_ENCODER_NODE}" 2>/dev/null | grep -q "VAEntrypointEncSlice"; then
         pass "VA-API hardware encoder verified on ${WOLF_ENCODER_NODE}"
     else
         warn "vainfo did not report VAEntrypointEncSlice on ${WOLF_ENCODER_NODE} (install mesa-va-drivers and verify WOLF_ENCODER_NODE)"

@@ -25,7 +25,7 @@ services:
       - WOLF_LOG_LEVEL=${WOLF_LOG_LEVEL:-INFO}
       - WOLF_DEFAULT_RUN_UID=${PUID:-1000}
       - WOLF_DEFAULT_RUN_GID=${PGID:-1000}
-      - HOST_APPS_STATE_FOLDER=${HOST_WOLF_DIR:-/srv/emubox/wolf}
+      - WOLF_CFG_FILE=/etc/wolf/cfg/config.toml
       - TZ=${TZ:-America/Los_Angeles}
     volumes:
       - ${HOST_WOLF_DIR:-/srv/emubox/wolf}:/etc/wolf:rw

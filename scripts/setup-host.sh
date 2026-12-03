@@ -103,10 +103,17 @@ render_wolf_config() {
     source "${ENV_FILE}"
     set +a
 
+    export WOLF_ENCODER_NODE_NAME="$(basename "${WOLF_ENCODER_NODE:-/dev/dri/renderD129}")"
+
     local cfg_dir="${HOST_WOLF_DIR}/cfg"
     local target_cfg="${cfg_dir}/config.toml"
 
     sudo mkdir -p "${cfg_dir}" "${SAVES_HOST_PATH}" "${MEDIA_HOST_PATH}"
+    # If BIOS_MOUNT_PATH is on local storage (not under /mnt), create it automatically
+    if [[ "${BIOS_MOUNT_PATH:-}" != /mnt/* ]] && [ -n "${BIOS_MOUNT_PATH:-}" ]; then
+        sudo mkdir -p "${BIOS_MOUNT_PATH}"
+        sudo chown -R "${PUID}:${PGID}" "${BIOS_MOUNT_PATH}"
+    fi
     sudo chown -R "${PUID}:${PGID}" "${HOST_WOLF_DIR}" "${SAVES_HOST_PATH}" "${MEDIA_HOST_PATH}"
 
     if [ -f "${target_cfg}" ] && [ "${FORCE_CONFIG}" != "true" ]; then
@@ -119,7 +126,7 @@ render_wolf_config() {
     fi
 
     # Substitute ONLY our EmuBox variables (leave Wolf's {width}, {height}, {bitrate}, {session_id} untouched!)
-    local vars='$WOLF_HOSTNAME $EMUBOX_ESDE_IMAGE $ROMS_MOUNT_PATH $BIOS_MOUNT_PATH $SAVES_HOST_PATH $MEDIA_HOST_PATH $TZ $RX6400_DRI_PRIME $RX6400_VK_DEVICE_SELECT'
+    local vars='$WOLF_HOSTNAME $EMUBOX_ESDE_IMAGE $ROMS_MOUNT_PATH $BIOS_MOUNT_PATH $SAVES_HOST_PATH $MEDIA_HOST_PATH $TZ $RX6400_DRI_PRIME $RX6400_VK_DEVICE_SELECT $WOLF_ENCODER_NODE_NAME'
     if command -v envsubst >/dev/null 2>&1; then
         envsubst "${vars}" < "${TEMPLATE_FILE}" > "${target_cfg}"
     else
@@ -131,6 +138,7 @@ with open(src, "r", encoding="utf-8") as f:
 for key in [
     "WOLF_HOSTNAME", "EMUBOX_ESDE_IMAGE", "ROMS_MOUNT_PATH", "BIOS_MOUNT_PATH",
     "SAVES_HOST_PATH", "MEDIA_HOST_PATH", "TZ", "RX6400_DRI_PRIME", "RX6400_VK_DEVICE_SELECT",
+    "WOLF_ENCODER_NODE_NAME",
 ]:
     text = text.replace("${" + key + "}", os.environ.get(key, ""))
 with open(dst, "w", encoding="utf-8") as f:

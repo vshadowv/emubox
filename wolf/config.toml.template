@@ -210,7 +210,18 @@ video/x-raw(memory:VAMemory), format=NV12, width={width}, height={height}, pixel
 
 ######################
 # HEVC (H.265) Encoders — Supported by Cezanne VCN 2.1 & Xbox Moonlight client
+# Explicit device-suffixed entry ensures Wolf finds the secondary GPU's VA-API
+# encoder (e.g. varenderD129h265enc) even when renderD128 (RX 6400) has no encoders.
 ######################
+[[gstreamer.video.hevc_encoders]]
+plugin_name = "va"
+check_elements = ["va${WOLF_ENCODER_NODE_NAME}h265enc", "va${WOLF_ENCODER_NODE_NAME}postproc"]
+encoder_pipeline = """
+va${WOLF_ENCODER_NODE_NAME}h265enc aud=false b-frames=0 ref-frames=1 num-slices={slices_per_frame} bitrate={bitrate} cpb-size={vbv_buffer_size} min-qp=20 key-int-max=1024 rate-control=cbr target-usage=6 !
+h265parse !
+video/x-h265, profile=main, stream-format=byte-stream\
+"""
+
 [[gstreamer.video.hevc_encoders]]
 plugin_name = "va"
 check_elements = ["vah265enc", "vapostproc"]
@@ -253,6 +264,15 @@ video/x-h265, profile=main, stream-format=byte-stream\
 ######################
 # H.264 Encoders — Lowest latency universal fallback
 ######################
+[[gstreamer.video.h264_encoders]]
+plugin_name = "va"
+check_elements = ["va${WOLF_ENCODER_NODE_NAME}h264enc", "va${WOLF_ENCODER_NODE_NAME}postproc"]
+encoder_pipeline = """
+va${WOLF_ENCODER_NODE_NAME}h264enc aud=false b-frames=0 ref-frames=1 num-slices={slices_per_frame} bitrate={bitrate} cpb-size={vbv_buffer_size} min-qp=20 key-int-max=1024 rate-control=cbr target-usage=6 !
+h264parse !
+video/x-h264, profile=main, stream-format=byte-stream\
+"""
+
 [[gstreamer.video.h264_encoders]]
 plugin_name = "va"
 check_elements = ["vah264enc", "vapostproc"]
