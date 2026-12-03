@@ -40,7 +40,6 @@ env = [
     "DRI_PRIME=${RX6400_DRI_PRIME}",
     "MESA_VK_DEVICE_SELECT=${RX6400_VK_DEVICE_SELECT}",
     "AMD_VULKAN_ICD=RADV",
-    "SDL_VIDEODRIVER=wayland,x11",
     "QT_QPA_PLATFORM=wayland;xcb",
     "GOW_REQUIRED_DEVICES=/dev/input/* /dev/dri/*"
 ]
