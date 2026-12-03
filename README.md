@@ -154,10 +154,10 @@ make health
 
 | Action | RetroArch | PCSX2 |
 |---|---|---|
-| Open Quick / Pause Menu | `View (Select)` + `Menu (Start)` | `View` + `Menu` |
+| **Exit Game → Return to ES-DE** | `View (Select)` + `Menu (Start)` | `View` + `B` |
+| Open Quick / Pause Menu | `L3` + `R3` (click both sticks) or `View` + `X` | `View` + `Menu` |
 | Save State | `View` + `RB` | `View` + `RB` |
 | Load State | `View` + `LB` | `View` + `LB` |
-| Exit Game -> Return to ES-DE | `View` + `Menu` (or Quick Menu → Quit) | `View` + `B` |
 | Reset Game | `View` + `B` | — |
 | Fast Forward | `View` + `A` | — |
 
