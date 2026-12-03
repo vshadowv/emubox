@@ -169,7 +169,7 @@ make health
 
 ## BIOS & Firmware Placement Guide
 
-Place your legally dumped BIOS/firmware files in your SMB BIOS share (`\\10.80.1.50\Public\Emulator\Bios` → `/mnt/emubox/Bios` → mounted at `/bioses` inside the container):
+Place your legally dumped BIOS/firmware files in your SMB BIOS folder (`\\10.80.1.50\Public\Emulator\Roms\bios` → `/mnt/emubox/Roms/bios` → mounted at `/bioses` inside the container):
 
 | System | Expected Path on SMB Share | Key Files |
 |---|---|---|
