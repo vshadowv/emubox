@@ -45,9 +45,9 @@ try:
 except Exception as e:
     print(f"WARN: Existing TOML parse warning: {e}", file=sys.stderr)
 
-# Remove any previously misplaced Amazon Luna block (including its [profiles.apps.runner] subtable)
+# Remove any previously misplaced Amazon Luna block (including indented toml++ blocks & runner subtable)
 text = re.sub(
-    r'\n*\[\[profiles\.apps\]\]\s*\ntitle\s*=\s*["\']Amazon Luna["\'].*?(?=\n\[\[profiles|\n\[gstreamer\]|\Z)',
+    r'\n*[ \t]*\[\[profiles\.apps\]\][^\[]*?\btitle\s*=\s*["\']Amazon Luna["\'].*?(?=\n[ \t]*\[\[profiles|\n[ \t]*\[gstreamer\]|\Z)',
     "\n",
     text,
     flags=re.S,
@@ -58,28 +58,28 @@ tz = os.environ.get("TZ", "America/Los_Angeles")
 dri_prime = os.environ.get("RX6400_DRI_PRIME", "pci-0000_03_00_0")
 vk_select = os.environ.get("RX6400_VK_DEVICE_SELECT", "1002:743f!")
 
-luna_block = f'''[[profiles.apps]]
-title = "Amazon Luna"
-icon_png_path = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Amazon_Luna_logo.png/512px-Amazon_Luna_logo.png"
-start_virtual_compositor = true
+luna_block = f'''    [[profiles.apps]]
+    title = "Amazon Luna"
+    icon_png_path = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Amazon_Luna_logo.png/512px-Amazon_Luna_logo.png"
+    start_virtual_compositor = true
 
-[profiles.apps.runner]
-type = "docker"
-name = "WolfAmazonLuna"
-image = "{cloud_image}"
-mounts = []
-env = [
-    "RUN_SWAY=1",
-    "CLOUD_URL=https://luna.amazon.com",
-    "TZ={tz}",
-    "DRI_PRIME={dri_prime}",
-    "MESA_VK_DEVICE_SELECT={vk_select}",
-    "AMD_VULKAN_ICD=RADV",
-    "GOW_REQUIRED_DEVICES=/dev/input/* /dev/dri/*"
-]
-devices = []
-ports = []
-base_create_json = """
+        [profiles.apps.runner]
+        type = "docker"
+        name = "WolfAmazonLuna"
+        image = "{cloud_image}"
+        mounts = []
+        env = [
+            "RUN_SWAY=1",
+            "CLOUD_URL=https://luna.amazon.com",
+            "TZ={tz}",
+            "DRI_PRIME={dri_prime}",
+            "MESA_VK_DEVICE_SELECT={vk_select}",
+            "AMD_VULKAN_ICD=RADV",
+            "GOW_REQUIRED_DEVICES=/dev/input/* /dev/dri/*"
+        ]
+        devices = []
+        ports = []
+        base_create_json = """
 {{
   "HostConfig": {{
     "IpcMode": "host",
@@ -92,13 +92,13 @@ base_create_json = """
 """
 '''
 
-# Find the moonlight-profile-id profile and insert right before its first [[profiles.apps]]
+# Find the moonlight-profile-id profile and insert right before its first (possibly indented) [[profiles.apps]]
 m_prof = re.search(r'id\s*=\s*["\']moonlight-profile-id["\']', text)
 if not m_prof:
     print("ERROR: Could not find id = 'moonlight-profile-id' in config.toml", file=sys.stderr)
     sys.exit(1)
 
-m_app = re.search(r'^\[\[profiles\.apps\]\]', text[m_prof.end():], flags=re.M)
+m_app = re.search(r'^[ \t]*\[\[profiles\.apps\]\]', text[m_prof.end():], flags=re.M)
 if m_app:
     insert_at = m_prof.end() + m_app.start()
     text = text[:insert_at] + luna_block + "\n" + text[insert_at:]
