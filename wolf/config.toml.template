@@ -95,6 +95,39 @@ base_create_json = """
 """
 
 [[profiles.apps]]
+title = "Amazon Luna"
+icon_png_path = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Amazon_Luna_logo.png/512px-Amazon_Luna_logo.png"
+start_virtual_compositor = true
+
+[profiles.apps.runner]
+type = "docker"
+name = "WolfAmazonLuna"
+image = "${EMUBOX_CLOUD_IMAGE}"
+mounts = []
+env = [
+    "RUN_SWAY=1",
+    "CLOUD_URL=https://luna.amazon.com",
+    "TZ=${TZ}",
+    "DRI_PRIME=${RX6400_DRI_PRIME}",
+    "MESA_VK_DEVICE_SELECT=${RX6400_VK_DEVICE_SELECT}",
+    "AMD_VULKAN_ICD=RADV",
+    "GOW_REQUIRED_DEVICES=/dev/input/* /dev/dri/*"
+]
+devices = []
+ports = []
+base_create_json = """
+{
+  "HostConfig": {
+    "IpcMode": "host",
+    "ShmSize": 1073741824,
+    "Privileged": false,
+    "CapAdd": ["NET_RAW", "MKNOD", "NET_ADMIN", "SYS_ADMIN", "SYS_NICE"],
+    "DeviceCgroupRules": ["c 13:* rmw", "c 244:* rmw"]
+  }
+}
+"""
+
+[[profiles.apps]]
 title = "Desktop (Maintenance / Config)"
 icon_png_path = "https://games-on-whales.github.io/wildlife/apps/xfce/assets/icon.png"
 start_virtual_compositor = true

@@ -8,6 +8,7 @@ help:
 	@echo "  make mount-smb      Configure persistent systemd automount for your SMB ROMs/BIOS share"
 	@echo "  make init-roms      Create standard ES-DE ROM & BIOS directories on your ROMs path"
 	@echo "  make build          Build the custom emubox/es-de:latest image (RetroArch cores + standalone emulators)"
+	@echo "  make build-luna     Build the Chromium cloud launcher image for Amazon Luna"
 	@echo "  make render-config  Re-render Wolf config.toml from wolf/config.toml.template and .env"
 	@echo "  make up             Start Wolf streaming server"
 	@echo "  make down           Stop Wolf streaming server"
@@ -30,6 +31,9 @@ init-roms:
 
 build:
 	docker compose --profile build build emubox-esde
+
+build-luna:
+	docker compose --profile build build emubox-cloud
 
 up:
 	docker compose up -d wolf wolf-den

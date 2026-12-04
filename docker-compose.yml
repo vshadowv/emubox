@@ -66,3 +66,12 @@ services:
         INSTALL_RYUJINX: ${INSTALL_RYUJINX:-false}
         INSTALL_EDEN: ${INSTALL_EDEN:-false}
         INSTALL_VITA3K: ${INSTALL_VITA3K:-false}
+
+  # Lightweight Chromium kiosk image for Amazon Luna (and any WebRTC cloud launcher)
+  # Build with: `docker compose --profile build build emubox-cloud`
+  emubox-cloud:
+    profiles: ["build"]
+    image: ${EMUBOX_CLOUD_IMAGE:-emubox/cloud-launcher:latest}
+    build:
+      context: ./docker/cloud-launcher
+      dockerfile: Dockerfile

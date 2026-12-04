@@ -104,6 +104,7 @@ render_wolf_config() {
     set +a
 
     export WOLF_ENCODER_NODE_NAME="$(basename "${WOLF_ENCODER_NODE:-/dev/dri/renderD129}")"
+    export EMUBOX_CLOUD_IMAGE="${EMUBOX_CLOUD_IMAGE:-emubox/cloud-launcher:latest}"
 
     local cfg_dir="${HOST_WOLF_DIR}/cfg"
     local target_cfg="${cfg_dir}/config.toml"
@@ -126,7 +127,7 @@ render_wolf_config() {
     fi
 
     # Substitute ONLY our EmuBox variables (leave Wolf's {width}, {height}, {bitrate}, {session_id} untouched!)
-    local vars='$WOLF_HOSTNAME $EMUBOX_ESDE_IMAGE $ROMS_MOUNT_PATH $BIOS_MOUNT_PATH $SAVES_HOST_PATH $MEDIA_HOST_PATH $TZ $RX6400_DRI_PRIME $RX6400_VK_DEVICE_SELECT $WOLF_ENCODER_NODE_NAME'
+    local vars='$WOLF_HOSTNAME $EMUBOX_ESDE_IMAGE $EMUBOX_CLOUD_IMAGE $ROMS_MOUNT_PATH $BIOS_MOUNT_PATH $SAVES_HOST_PATH $MEDIA_HOST_PATH $TZ $RX6400_DRI_PRIME $RX6400_VK_DEVICE_SELECT $WOLF_ENCODER_NODE_NAME'
     if command -v envsubst >/dev/null 2>&1; then
         envsubst "${vars}" < "${TEMPLATE_FILE}" > "${target_cfg}"
     else
@@ -136,7 +137,7 @@ src, dst = sys.argv[1], sys.argv[2]
 with open(src, "r", encoding="utf-8") as f:
     text = f.read()
 for key in [
-    "WOLF_HOSTNAME", "EMUBOX_ESDE_IMAGE", "ROMS_MOUNT_PATH", "BIOS_MOUNT_PATH",
+    "WOLF_HOSTNAME", "EMUBOX_ESDE_IMAGE", "EMUBOX_CLOUD_IMAGE", "ROMS_MOUNT_PATH", "BIOS_MOUNT_PATH",
     "SAVES_HOST_PATH", "MEDIA_HOST_PATH", "TZ", "RX6400_DRI_PRIME", "RX6400_VK_DEVICE_SELECT",
     "WOLF_ENCODER_NODE_NAME",
 ]:
